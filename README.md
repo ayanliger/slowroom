@@ -4,6 +4,9 @@
 
 Personal iPhone audio deck with live speed, pitch, and reverb controls for YouTube audio, Spotify track lookups, and local files. Includes a local library stored in Files for keeping source tracks and exported mixes.
 
+> [!NOTE]
+> Personal prototype (v0.1.0, no tagged release or source license) signed for a physical iPhone. Direct Spotify playback is disabled after audio-key refusals; Spotify links resolve through public embed metadata and YouTube matching.
+
 ## Build and run
 
 Requires an Apple silicon Mac with Xcode 27.1, Rust (edition 2024), and an iOS 18+ device; the Mac is only needed to build and install the app.
@@ -21,11 +24,25 @@ To play a track in the app, paste a Spotify link and tap Find on YouTube (using 
 
 ## Audio sources
 
-| Input | Audio source | Requirement |
-| --- | --- | --- |
-| Spotify track link | Matched YouTube upload selected in the app | Internet access; no Spotify sign-in |
-| YouTube video or Music link | Linked YouTube upload | Internet access; accessible stereo AAC stream |
-| Audio or video file | Selected local file | Format decoded by AVFoundation |
+| Input | Mode | Audio source | Requirement |
+| --- | --- | --- | --- |
+| Spotify track link | ![YouTube match](https://img.shields.io/badge/mode-YouTube_match-D97706?style=flat-square) | Matched YouTube upload selected in the app | Internet access; no Spotify sign-in |
+| YouTube video or Music link | ![Direct extract](https://img.shields.io/badge/mode-direct_extract-D97706?style=flat-square) | Linked YouTube upload | Internet access; accessible stereo AAC stream |
+| Audio or video file | ![On-device](https://img.shields.io/badge/mode-on--device-16A34A?style=flat-square) | Selected local file | Format decoded by AVFoundation |
+
+```mermaid
+flowchart LR
+    Spotify["Spotify link"] -->|"Embed metadata"| Rank["Rank up to 5 YouTube matches"]
+    Rank -->|"User selects"| Deck["Live deck (speed, pitch, reverb)"]
+    YouTube["YouTube / Music link"] -->|"Extract AAC"| Deck
+    Local["Files audio / video"] --> Deck
+    Deck -->|"Keep source / Save mix"| Library["Files > Slowroom Library"]
+
+    classDef unofficial fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef local fill:#dcfce7,stroke:#16a34a,color:#14532d
+    class Spotify,Rank,YouTube unofficial
+    class Local,Deck,Library local
+```
 
 Spotify's public embed provides the song title, artist, and duration to rank up to five YouTube candidates, favoring official audio over covers, remixes, and speed edits. Metadata lookup and audio extraction run on-device, and the app waits for your selection before loading. See [Spotify alternatives investigated](docs/spotify-alternatives.md) for why direct Spotify playback was replaced.
 
@@ -53,8 +70,6 @@ swift run --package-path Packages/SlowroomCore --scratch-path build/core SourceP
 - `SourceProbe`: CLI helper that lists YouTube candidates for a URL, or downloads the top match when passed `--load-match`.
 
 ## Status and limits
-
-Personal prototype at version 0.1.0 with no tagged release or chosen source license; signed and running on a physical iPhone.
 
 - Direct Spotify audio: earlier builds signed in and opened an audio session, but playback failed with audio-key refusal code 1 on the tested Premium account ([librespot issue 1649](https://github.com/librespot-org/librespot/issues/1649)); the Rust code remains in the repo for reference.
 - Unofficial integrations: Spotify embed scraping and YouTube extraction run on-device and can break if either service changes.
