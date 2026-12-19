@@ -8,7 +8,7 @@ let package = Package(
     dependencies: [
         .package(
             url: "https://github.com/alexeichhorn/YouTubeKit.git",
-            revision: "7f75a2299dc329c0b7855afb25d47663a02855cb"
+            revision: "7618e15c0fe10c8b0aff86b7241cd90cbe447f35"
         )
     ],
     targets: [
